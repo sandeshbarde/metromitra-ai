@@ -61,6 +61,9 @@ export function createApp(options: AppOptions = {}) {
   );
 
   const allowedOrigins = env.CORS_ORIGIN.split(',').map((o) => o.trim());
+  if (process.env.VERCEL_URL) {
+    allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+  }
   app.use(
     cors({
       origin(origin, callback) {
