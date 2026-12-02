@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  externalId      String           @unique
+  email           String?          @unique
+  passwordHash    String?
+  role            String           @default("COMMUTER")
+  isGuest         Boolean          @default(false)
+  displayName     String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  preferences     UserPreference?
+  journeySearches JourneySearch[]
+  savedRoutes     SavedRoute[]
+  conversations   AiConversation[]
+
+  @@map("users")
+}
+
+model UserPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  language           String   @default("en")
+  routePreference    String   @default("fastest")
+  theme              String   @default("light")
+  accessibleOnly     Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model MetroLine {
+  id                 String              @id
+  name               String
+  shortName          String
+  operator           String
+  colorHex           String
+  corridor           String
+  verificationStatus String
+  dataSource         String
+  lastUpdated        DateTime
+  stations           Station[]
+  connections        StationConnection[]
+  alerts             ServiceAlert[]
+
+  @@map("metro_lines")
+}
+
+model Station {
+  id                   String                 @id
+  sequenceNumber       Int
+  name                 String
+  marathiName          String
+  hindiName            String
+  metroLineId          String
+  isInterchange        Boolean                @default(false)
+  lat                  Float?
+  lng                  Float?
+  schematicX           Int
+  schematicY           Int
+  verificationStatus   String
+  wheelchairAccessible Boolean                @default(true)
+  dataSource           String
+  lastUpdated          DateTime
+  line                 MetroLine              @relation(fields: [metroLineId], references: [id])
+  aliases              StationAlias[]
+  statusRecords        StationStatus[]
+  outgoingConnections  StationConnection[]    @relation("FromStation")
+  incomingConnections  StationConnection[]    @relation("ToStation")
+  interchangesFrom     Interchange[]          @relation("InterchangeFrom")
+  interchangesTo       Interchange[]          @relation("InterchangeTo")
+  crowdObservations    CrowdObservation[]
+  accessibility        AccessibilityFeature?
+  alerts               ServiceAlert[]
+
+  @@index([metroLineId])
+  @@index([name])
+  @@map("stations")
+}
+
+model StationAlias {
+  id        String  @id @default(cuid())
+  stationId String
+  alias     String
+  station   Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@unique([stationId, alias])
+  @@index([alias])
+  @@map("station_aliases")
+}
+
+model StationConnection {
+  id                         String    @id
+  fromStationId              String
+  toStationId                String
+  metroLineId                String
+  distanceKm                 Float
+  estimatedTravelTimeMinutes Int?
+  connectionType             String
+  serviceStatus              String
+  enabled                    Boolean   @default(true)
+  accessible                 Boolean   @default(true)
+  dataSource                 String
+  lastUpdated                DateTime
+  fromStation                Station   @relation("FromStation", fields: [fromStationId], references: [id])
+  toStation                  Station   @relation("ToStation", fields: [toStationId], references: [id])
+  line                       MetroLine @relation(fields: [metroLineId], references: [id])
+
+  @@index([fromStationId, toStationId])
+  @@map("station_connections")
+}
+
+model StationStatus {
+  id                 String   @id @default(cuid())
+  stationId          String
+  verificationStatus String
+  notes              String?
+  dataSource         String
+  recordedAt         DateTime @default(now())
+  station            Station  @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@map("station_status")
+}
+
+model Interchange {
+  id                   String   @id
+  stationId            String
+  targetStationId      String
+  fromLineId           String
+  toLineId             String
+  walkingDistanceMeters Int
+  estimatedWalkMinutes Int
+  transferDescription  String
+  wheelchairAccessible Boolean  @default(true)
+  serviceStatus        String
+  dataSource           String
+  lastUpdated          DateTime
+  station              Station  @relation("InterchangeFrom", fields: [stationId], references: [id])
+  targetStation        Station  @relation("InterchangeTo", fields: [targetStationId], references: [id])
+
+  @@index([stationId])
+  @@map("interchanges")
+}
+
+model JourneySearch {
+  id                   String           @id @default(cuid())
+  userId               String?
+  originStationId      String
+  destinationStationId String
+  preference           String
+  totalDistanceKm      Float
+  estimatedMinutes     Int?
+  transfers            Int
+  createdAt            DateTime         @default(now())
+  user                 User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  segments             JourneySegment[]
+
+  @@index([userId, createdAt])
+  @@map("journey_searches")
+}
+
+model JourneySegment {
+  id               String        @id @default(cuid())
+  journeySearchId  String
+  segmentOrder     Int
+  fromStationId    String
+  toStationId      String
+  metroLineId      String
+  distanceKm       Float
+  estimatedMinutes Int?
+  serviceStatus    String
+  journeySearch    JourneySearch @relation(fields: [journeySearchId], references: [id], onDelete: Cascade)
+
+  @@index([journeySearchId])
+  @@map("journey_segments")
+}
+
+model SavedRoute {
+  id                   String   @id @default(cuid())
+  userId               String
+  label                String
+  originStationId      String
+  destinationStationId String
+  preference           String
+  createdAt            DateTime @default(now())
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("saved_routes")
+}
+
+model CrowdObservation {
+  id                       String   @id
+  stationId                String
+  timeWindow               String
+  crowdLevel               String
+  occupancyPercentEstimate Int?
+  classification           String
+  dataSource               String
+  lastUpdated              DateTime
+  station                  Station  @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@index([stationId])
+  @@map("crowd_observations")
+}
+
+model ServiceAlert {
+  id                 String    @id
+  lineId             String
+  stationId          String?
+  severity           String
+  title              String
+  message            String
+  verificationStatus String
+  dataSource         String
+  publishedAt        DateTime
+  lastUpdated        DateTime
+  line               MetroLine @relation(fields: [lineId], references: [id])
+  station            Station?  @relation(fields: [stationId], references: [id], onDelete: SetNull)
+
+  @@index([lineId])
+  @@map("service_alerts")
+}
+
+model AccessibilityFeature {
+  stationId             String   @id
+  stepFreeAccess        Boolean
+  elevatorAvailable     Boolean
+  rampAvailable         Boolean
+  tactilePaving         Boolean
+  brailleSignage        Boolean
+  accessibleRestroom    Boolean
+  wheelchairGateWidthCm Int?
+  verificationStatus    String
+  dataSource            String
+  lastUpdated           DateTime
+  station               Station  @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@map("accessibility_features")
+}
+
+model AiConversation {
+  id        String      @id @default(cuid())
+  userId    String?
+  language  String      @default("en")
+  createdAt DateTime    @default(now())
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages  AiMessage[]
+
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  toolsUsed      String[]
+  createdAt      DateTime       @default(now())
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("ai_messages")
+}
+
+model TransportMode {
+  id                         String   @id
+  stationId                  String
+  mode                       String
+  connectionPoint            String
+  approximateDistanceKm      Float
+  estimatedDurationMinutes   Int?
+  availabilityStatus         String
+  liveAvailabilitySupported  Boolean  @default(false)
+  dataSource                 String
+  lastUpdated                DateTime
+
+  @@index([stationId])
+  @@map("transport_modes")
+}
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  actorId     String
+  action      String
+  targetType  String
+  targetId    String?
+  details     String?
+  createdAt   DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@map("admin_audit_logs")
+}
