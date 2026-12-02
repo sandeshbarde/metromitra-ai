@@ -4,14 +4,14 @@
     "frontend": {
       "root": "frontend",
       "framework": "vite",
-      "buildCommand": "npm run build -w shared && npm run build -w frontend",
+      "buildCommand": "npm run build",
       "outputDirectory": "dist"
     },
     "backend": {
       "root": "backend",
       "framework": "express",
       "entrypoint": "src/server.ts",
-      "buildCommand": "npm run build -w shared && npm run db:generate -w backend && npm run build -w backend"
+      "buildCommand": "npm run db:generate && npm run build"
     }
   },
   "rewrites": [
