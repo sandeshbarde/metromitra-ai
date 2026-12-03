@@ -64,6 +64,9 @@ export function createApp(options: AppOptions = {}) {
   if (process.env.VERCEL_URL) {
     allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
   }
+  if (process.env.RENDER_EXTERNAL_URL) {
+    allowedOrigins.push(process.env.RENDER_EXTERNAL_URL);
+  }
   app.use(
     cors({
       origin(origin, callback) {
