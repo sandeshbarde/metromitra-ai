@@ -5,8 +5,8 @@ services:
     region: singapore
     plan: starter
     buildCommand: npm ci --include=dev && npm run db:generate && npm run build
-    startCommand: npm run db:migrate && npm run db:seed && npm run start -w backend
-    healthCheckPath: /api/v1/health
+    startCommand: npm run db:migrate && npm run start -w backend
+    healthCheckPath: /api/v1/ready
     envVars:
       - key: NODE_ENV
         value: production

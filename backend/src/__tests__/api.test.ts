@@ -5,10 +5,15 @@ import { createApp } from '../app.js';
 const app = createApp();
 
 describe('Backend REST API & Security (Part 15.G)', () => {
-  it('GET /api/v1/health returns ok and database status', async () => {
+  it('GET /api/v1/health returns ok for liveness', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
+  });
+
+  it('GET /api/v1/ready returns 200 or 503 with database status', async () => {
+    const res = await request(app).get('/api/v1/ready');
+    expect([200, 503]).toContain(res.status);
     expect(['connected', 'unavailable']).toContain(res.body.database);
   });
 

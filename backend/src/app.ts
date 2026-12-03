@@ -160,14 +160,24 @@ export function createApp(options: AppOptions = {}) {
     });
   }
 
-  // 1. Health check
-  app.get('/api/v1/health', async (_req, res) => {
-    const dbStatus = await checkDatabaseHealth();
-    res.json({
+  // 1. Health check (liveness)
+  app.get('/api/v1/health', (_req, res) => {
+    res.status(200).json({
       status: 'ok',
       service: 'metromitra-api',
-      database: dbStatus,
       geminiConfigured: Boolean(env.GEMINI_API_KEY && env.GEMINI_API_KEY !== 'your_gemini_api_key_here'),
+      timestamp: new Date().toISOString()
+    });
+  });
+
+  // 1a. Readiness check (database & dependencies)
+  app.get('/api/v1/ready', async (_req, res) => {
+    const dbStatus = await checkDatabaseHealth();
+    const isReady = dbStatus === 'connected';
+    res.status(isReady ? 200 : 503).json({
+      status: isReady ? 'ready' : 'unavailable',
+      service: 'metromitra-api',
+      database: dbStatus,
       timestamp: new Date().toISOString()
     });
   });
