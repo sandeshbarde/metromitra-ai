@@ -5,6 +5,15 @@ import { createApp } from '../app.js';
 const app = createApp();
 
 describe('Backend REST API & Security (Part 15.G)', () => {
+  it('GET / returns API information', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.application).toBe('MetroMitra AI');
+    expect(res.body.health).toBe('/api/v1/health');
+    expect(res.body.readiness).toBe('/api/v1/ready');
+  });
+
   it('GET /api/v1/health returns ok for liveness', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.status).toBe(200);

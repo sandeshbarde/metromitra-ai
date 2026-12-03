@@ -9,3 +9,4 @@
 | **Frontend Core Entry Bundle (`index-*.js`)** | `309.35 kB` (`98.07 kB` gzip) | `< 150 kB` gzip | **PASS** |
 | **Lazy-Loaded Page Chunks** | `1.54 kB – 16.28 kB` (`CrowdInsights` w/ Recharts `109.79 kB` gzip) | Code-split per route | **PASS** |
 | **Playwright Full E2E + 7-Viewport Suite** | `13.4 s` total (`9` tests) | `< 30 s` | **PASS** |
+

@@ -18,3 +18,4 @@
 | RE-11 | Preferences (`fastest`, `fewest_transfers`, `less_walking`, `accessible`) | Matches preference weights & filters | Verified | **PASS** |
 | RE-12 | Missing segment duration | `estimatedDurationMinutes: null`, `hasMissingDurationData: true` | Verified | **PASS** |
 | RE-13 | `allowedLines` filter | Blocks routes requiring excluded lines | Verified | **PASS** |
+

@@ -8,3 +8,4 @@
 | **Keyboard & Screen-Reader Controls** | Skip-to-content link, `role="button"` + `tabIndex={0}` + Enter/Space on 53 SVG map markers, `aria-label` on inputs/buttons | Verified in `PinkLineMap.tsx`, `Layout.tsx`, and `app.test.tsx` | **PASS** |
 | **Touch Targets** | `min-h-[44px]` on primary buttons/inputs and `16px` radius SVG hit targets | Verified in UI and Playwright mobile flow (`TEST K`) | **PASS** |
 | **Reduced Motion** | `@media (prefers-reduced-motion: reduce)` in `frontend/src/index.css` | Disables non-essential animations | **PASS** |
+

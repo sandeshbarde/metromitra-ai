@@ -13,3 +13,4 @@
 | SEC-T07 | SQLi & XSS-like inputs on `/journey/plan` | Rejected safely with `400 INVALID_ORIGIN`, no DB/XSS execution | `400` | **PASS** | `api.test.ts` |
 | SEC-T08 | Prompt-injection defense (`geminiService.ts`) | Injection blocked before calling Gemini | Blocked (`isFallback: true`) | **PASS** | `gemini.test.ts` #16 |
 | SEC-T09 | Frontend bundle secret scan | `0` matches for `GEMINI_API_KEY`, `AIza`, `AUTH_SESSION_SECRET`, `x-user-id` | `0` matches | **PASS** | `Select-String` on `frontend/dist/assets/*.js` |
+

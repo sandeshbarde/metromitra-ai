@@ -160,6 +160,18 @@ export function createApp(options: AppOptions = {}) {
     });
   }
 
+  // 0. Root endpoint
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      application: 'MetroMitra AI',
+      message: 'MetroMitra AI backend is running',
+      api: '/api/v1',
+      health: '/api/v1/health',
+      readiness: '/api/v1/ready'
+    });
+  });
+
   // 1. Health check (liveness)
   app.get('/api/v1/health', (_req, res) => {
     res.status(200).json({

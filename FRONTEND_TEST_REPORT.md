@@ -14,3 +14,4 @@
 | FE-07 | Station Explorer & Station Details (`/stations`, `/stations/:id`) | Filters stations and displays provenance & accessibility | Verified | **PASS** |
 | FE-08 | Crowd Insights (`CrowdInsightsPage`) | Renders Recharts `BarChart` with `Simulated Demo` label | Verified | **PASS** |
 | FE-09 | Last-Mile, Accessibility, History, Saved, Profile, Login, Guest, Dashboard, Admin, About | All 20 routes render cleanly without errors | Verified | **PASS** |
+

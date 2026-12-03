@@ -10,3 +10,4 @@
 | **Frontend SPA & 3-Line Map (`@metromitra/frontend`)** | **PASS** | 20 lazy-loaded pages, 3-line SVG map with filters & `16px` hit targets, Recharts crowd visualization, 14/14 tests passing |
 | **E2E & Responsive (`e2e/metromitra.spec.ts`)** | **PASS** | 9/9 Playwright Chromium tests passing across 7 viewports (`1920x1080` down to `360x800`) |
 | **PostgreSQL & Docker** | **BLOCKED (Host)** | `psql`/PostgreSQL and `docker` CLI not installed on this Windows host; `prisma generate` (`v6.19.3`) and `503 DATABASE_UNAVAILABLE` fallback verified |
+

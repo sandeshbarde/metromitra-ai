@@ -14,3 +14,4 @@
 1. **PostgreSQL Migrations & Seed:** Run `npm run db:migrate && npm run db:seed` against target Cloud SQL / PostgreSQL instance (PostgreSQL is not installed on this local Windows machine).
 2. **Docker Image Verification:** Run `docker build -t metromitra-ai .` in a Docker-enabled environment / Cloud Build (`docker` CLI is not installed on this host).
 3. **Production Secrets:** Set `AUTH_SESSION_SECRET` (>=32 random chars) and `GEMINI_API_KEY` in Google Secret Manager / Cloud Run environment variables.
+

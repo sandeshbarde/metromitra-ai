@@ -17,3 +17,4 @@
 | API-10 | `POST /api/v1/ai/chat` (16 Gemini scenarios) | `200 OK` (EN/HI/MR, timeout/429/malformed/injection fallbacks) | `200 OK` | **PASS** |
 | API-11 | `POST /api/v1/auth/guest` & `GET /api/v1/auth/me` | `201` token issued, `200` verified | `201` / `200` | **PASS** |
 | API-12 | `GET/POST /api/v1/user/*` (unauth vs DB down) | `401` unauth; `503 DATABASE_UNAVAILABLE` when DB offline | `401` / `503` | **PASS** |
+
