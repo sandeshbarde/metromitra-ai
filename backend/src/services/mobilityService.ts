@@ -39,7 +39,10 @@ export function getPinkLineStations() {
 }
 
 export function getPinkLineStatus() {
-  const line = METRO_LINES.find((l) => l.id === 'PINK_LINE_3')!;
+  const line = METRO_LINES.find((l) => l.id === 'PINK_LINE_3');
+  if (!line) {
+    throw new Error('PINK_LINE_NOT_FOUND');
+  }
   const statusCounts = PINK_LINE_STATIONS.reduce<Record<string, number>>((acc, s) => {
     acc[s.verificationStatus] = (acc[s.verificationStatus] ?? 0) + 1;
     return acc;

@@ -134,7 +134,13 @@ export default function HomePage() {
             onRetry={() => void statusQuery.refetch()}
           />
         )}
-        {statusQuery.data && (
+        {statusQuery.data && !statusQuery.data.line?.verificationStatus && (
+          <ErrorState
+            message="Pink Line status data is incomplete."
+            onRetry={() => void statusQuery.refetch()}
+          />
+        )}
+        {statusQuery.data?.line?.verificationStatus && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface)] p-5">
               <div className="flex items-center justify-between">

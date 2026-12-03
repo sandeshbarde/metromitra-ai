@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type {
   AccessibilityFeature,
   CrowdObservation,
@@ -10,6 +11,8 @@ import type {
   ServiceAlert,
   StationRecord
 } from '@metromitra/shared';
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
 export class ApiError extends Error {
   status: number;
@@ -37,7 +40,8 @@ async function apiFetch<T>(
     if (authToken) {
       headers['Authorization'] = `Bearer ${authToken}`;
     }
-    const res = await fetch(path, {
+    const url = path.startsWith('/') && API_BASE_URL ? `${API_BASE_URL}${path}` : path;
+    const res = await fetch(url, {
       ...init,
       headers,
       signal: controller.signal
@@ -45,13 +49,25 @@ async function apiFetch<T>(
     if (res.status === 204) {
       return undefined as T;
     }
-    const body = await res.json().catch(() => ({}));
+    const contentType = res.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json') && res.ok) {
+      throw new ApiError(
+        502,
+        'INVALID_CONTENT_TYPE',
+        `Expected JSON response from API but received ${contentType || 'unknown content type'}.`
+      );
+    }
+    const body = await res.json().catch(() => null);
     if (!res.ok) {
+      const errBody = (body ?? {}) as Record<string, string | undefined>;
       throw new ApiError(
         res.status,
-        body.error ?? body.errorCode ?? 'API_ERROR',
-        body.errorMessage ?? body.message ?? `Request failed (${res.status})`
+        errBody.error ?? errBody.errorCode ?? 'API_ERROR',
+        errBody.errorMessage ?? errBody.message ?? `Request failed (${res.status})`
       );
+    }
+    if (body === null || typeof body !== 'object') {
+      throw new ApiError(502, 'INVALID_JSON', 'API returned an empty or malformed JSON response.');
     }
     return body as T;
   } finally {
@@ -66,14 +82,29 @@ export const api = {
   getPinkLineStations: () =>
     apiFetch<{ line: MetroLineRecord; stations: StationRecord[] }>('/api/v1/pink-line/stations'),
 
-  getPinkLineStatus: () =>
-    apiFetch<{
+  getPinkLineStatus: async () => {
+    const data = await apiFetch<{
+      line?: MetroLineRecord;
+      totalStations: number;
+      statusCounts: Record<string, number>;
+      alerts: ServiceAlert[];
+      lastUpdated: string;
+    }>('/api/v1/pink-line/status');
+    if (!data?.line?.verificationStatus) {
+      throw new ApiError(
+        502,
+        'INVALID_API_RESPONSE',
+        'Pink Line status response is missing line verificationStatus.'
+      );
+    }
+    return data as {
       line: MetroLineRecord;
       totalStations: number;
       statusCounts: Record<string, number>;
       alerts: ServiceAlert[];
       lastUpdated: string;
-    }>('/api/v1/pink-line/status'),
+    };
+  },
 
   searchStations: (q: string, lineId?: string) => {
     const params = new URLSearchParams({ q });

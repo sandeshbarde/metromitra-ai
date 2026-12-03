@@ -36,7 +36,13 @@ export default function DashboardPage() {
       {statusQuery.isError && (
         <ErrorState message={statusQuery.error.message} onRetry={() => void statusQuery.refetch()} />
       )}
-      {statusQuery.data && (
+      {statusQuery.data && !statusQuery.data.line?.verificationStatus && (
+        <ErrorState
+          message="Pink Line status data is incomplete."
+          onRetry={() => void statusQuery.refetch()}
+        />
+      )}
+      {statusQuery.data?.line?.verificationStatus && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface)] p-4">
             <span className="text-xs text-[var(--mm-text-secondary)]">Pink Line Stations</span>
