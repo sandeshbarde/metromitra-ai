@@ -10,6 +10,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: CORS_ORIGIN
+        value: https://metromitra-ai.vercel.app
       - key: DATABASE_URL
         fromDatabase:
           name: metromitra-db
