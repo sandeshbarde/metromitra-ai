@@ -188,16 +188,17 @@ export default function AssistantPage() {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about Pink Line stations, routes, District Court transfer, or accessibility..."
           aria-label="Ask MetroMitra AI"
-          className="flex-1 min-h-[44px] rounded-lg border border-[var(--mm-border)] bg-[var(--mm-surface)] px-3 text-sm"
+          className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[var(--mm-border)] bg-[var(--mm-surface)] px-3 text-sm"
           required
         />
         <button
           type="submit"
           disabled={chatMutation.isPending}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#E83E8C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d1327b] disabled:opacity-60"
+          aria-label="Send message"
+          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#E83E8C] px-3 py-2 text-sm font-semibold text-white hover:bg-[#d1327b] disabled:opacity-60 sm:px-4"
         >
-          <Send className="h-4 w-4" />
-          Send
+          <Send className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Send</span>
         </button>
       </form>
     </div>
