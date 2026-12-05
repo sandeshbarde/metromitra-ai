@@ -44,6 +44,14 @@ const SECONDARY_NAV = [
   { to: '/about', label: 'About', icon: Info }
 ];
 
+const MOBILE_NAV = [
+  { to: '/', label: 'Home', icon: TrainFront },
+  { to: '/planner', label: 'Route', icon: Navigation },
+  { to: '/map', label: 'Map', icon: MapIcon },
+  { to: '/assistant', label: 'Ask AI', icon: Bot },
+  { to: '/alerts', label: 'Updates', icon: Bell }
+];
+
 const LANG_LABELS: Record<Language, string> = {
   en: 'EN',
   hi: 'हिं',
@@ -219,7 +227,7 @@ export function Layout() {
       </div>
 
       {/* Main Content */}
-      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-6">
         <Outlet />
       </main>
 
@@ -245,6 +253,34 @@ export function Layout() {
           </div>
         </div>
       </footer>
+
+      <nav
+        aria-label="Quick navigation"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--mm-border)] bg-[var(--mm-surface)] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(20_34_56_/_0.08)] lg:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5">
+          {MOBILE_NAV.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E83E8C] ${
+                    isActive
+                      ? 'text-[#E83E8C]'
+                      : 'text-[var(--mm-text-secondary)] hover:text-[var(--mm-text)]'
+                  }`
+                }
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

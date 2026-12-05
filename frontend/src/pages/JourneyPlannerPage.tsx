@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowRightLeft, BookmarkPlus, CheckCircle2, Map as MapIcon, Navigation } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  ArrowUpDown,
+  BookmarkPlus,
+  CheckCircle2,
+  Map as MapIcon,
+  Navigation
+} from 'lucide-react';
 import {
   ALL_STATIONS,
   type JourneyAlternative,
@@ -63,6 +70,11 @@ export default function JourneyPlannerPage() {
     });
   };
 
+  const swapStations = () => {
+    setOrigin(destination);
+    setDestination(origin);
+  };
+
   const handleSelectAlternative = (alt: JourneyAlternative) => {
     setActiveJourney(alt);
   };
@@ -105,6 +117,18 @@ export default function JourneyPlannerPage() {
               className="w-full min-h-[44px] rounded-lg border border-[var(--mm-border)] bg-[var(--mm-bg)] px-3 text-sm"
               required
             />
+          </div>
+
+          <div className="flex items-end">
+            <button
+              type="button"
+              onClick={swapStations}
+              aria-label="Swap stations"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--mm-border)] px-3 text-sm font-medium hover:bg-[var(--mm-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E83E8C]"
+            >
+              <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+              Swap
+            </button>
           </div>
 
           <div>

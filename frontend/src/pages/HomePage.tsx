@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bot, Map as MapIcon, Navigation, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, Bot, Map as MapIcon, Navigation, ShieldCheck } from 'lucide-react';
 import { ALL_STATIONS, METRO_LINES } from '@metromitra/shared';
 import { api } from '../api/client';
 import { StatusBadge } from '../components/StatusBadge';
@@ -22,6 +22,11 @@ export default function HomePage() {
     navigate(
       `/planner?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`
     );
+  };
+
+  const swapStations = () => {
+    setOrigin(destination);
+    setDestination(origin);
   };
 
   return (
@@ -90,6 +95,15 @@ export default function HomePage() {
                   required
                 />
               </div>
+              <button
+                type="button"
+                onClick={swapStations}
+                aria-label="Swap stations"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--mm-border)] px-3 text-sm font-medium hover:bg-[var(--mm-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E83E8C]"
+              >
+                <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+                Swap
+              </button>
               <div>
                 <label htmlFor="quick-dest" className="block text-xs font-semibold mb-1">
                   Destination Station

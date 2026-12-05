@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -51,6 +51,26 @@ describe('MetroMitra Frontend (Part 15.F)', () => {
       await screen.findByText('A Better Way to Move Through Pune.', {}, { timeout: 5000 })
     ).toBeInTheDocument();
     expect(await screen.findByText(/23 Stations/i, {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  it('provides the five primary destinations in phone navigation', async () => {
+    renderWithRouter('/');
+
+    const navigation = screen.getByRole('navigation', { name: 'Quick navigation' });
+    expect(navigation).toHaveClass('lg:hidden');
+
+    for (const label of ['Home', 'Route', 'Map', 'Ask AI', 'Updates']) {
+      expect(within(navigation).getByRole('link', { name: label })).toBeInTheDocument();
+    }
+  });
+
+  it('swaps the home journey stations', async () => {
+    renderWithRouter('/');
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Swap stations' }));
+
+    expect(screen.getByLabelText('Origin Station')).toHaveValue('District Court, Pune');
+    expect(screen.getByLabelText('Destination Station')).toHaveValue('Maan');
   });
 
   it('2. switches language and dark/light theme in header', async () => {
@@ -115,6 +135,10 @@ describe('MetroMitra Frontend (Part 15.F)', () => {
     renderWithRouter('/planner');
 
     const submitBtn = await screen.findByRole('button', { name: /Find Routes/i });
+    await user.click(screen.getByRole('button', { name: 'Swap stations' }));
+    expect(screen.getByLabelText('Origin Station')).toHaveValue('District Court, Pune');
+    expect(screen.getByLabelText('Destination Station')).toHaveValue('Maan');
+    await user.click(screen.getByRole('button', { name: 'Swap stations' }));
     await user.click(submitBtn);
 
     expect(await screen.findByText(/Route Alternatives \(1\)/i)).toBeInTheDocument();
